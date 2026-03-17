@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>RDS7 CSV Replay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+
+  <!-- PapaParse for CSV -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="map"></div>
+  <div id="chartWrap"><canvas id="chart"></canvas></div>
+
+  <div class="hud">
+    <div class="title" id="title">RDS7 Replay</div>
+    <div>
+      Limit: <strong id="limitDeg">--</strong>
+      <span class="badge" id="maxpos">Max+: --</span>
+      <span class="badge" id="maxneg">Max-: --</span>
+    </div>
+    <div style="margin-top:6px;">
+      <label><input type="checkbox" id="follow" checked> Auto-follow</label>
+      <span class="badge" id="last">Last: --</span>
+      <span class="badge" id="gps">GPS: waiting…</span>
+      <span class="badge" id="status">Ready</span>
+    </div>
+    <div class="controls">
+      <input type="file" id="fileInput" accept=".csv" />
+      <button id="loadDemo" title="Loads CSV via URL param (?csv=...) if present">Load URL CSV</button>
+      <button id="play">▶︎ Play</button>
+      <button id="pause" disabled>❚❚ Pause</button>
+      <button id="stop" disabled>■ Stop</button>
+      <label class="speed">Speed:
+        <input type="range" id="speed" min="0.1" max="8" step="0.1" value="1">
+        <span id="speedVal">1×</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div>Dot color = |SMA(angle)| ÷ limit</div>
+    <div class="gradbar"></div>
+    <div class="ticks"><span>0 (green)</span><span>0.5</span><span>≥1 (red)</span></div>
+    <div style="margin-top:6px">◎ Black ring = within ±2.5 mph of target</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

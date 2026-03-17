@@ -1,0 +1,24 @@
+html, body { height:100%; margin:0; background:#0b0b0b; color:#eaeaea; font-family:system-ui, Segoe UI, Roboto, Arial, sans-serif; }
+#map { position:absolute; top:0; left:0; right:0; bottom:48%; }
+#chartWrap { position:absolute; left:0; right:0; bottom:0; height:48%; background:#0b0b0b; border-top:1px solid #222; }
+#chart { width:100%; height:100%; }
+
+.hud { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.55);
+       padding:10px 12px; border-radius:12px; backdrop-filter:blur(4px); z-index:1000; line-height:1.4; }
+.hud .title { font-weight:700; font-size:14px; margin-bottom:6px; }
+.legend { position:absolute; top:10px; right:10px; z-index:1000;
+          background:rgba(0,0,0,.55); padding:10px 12px; border-radius:12px; backdrop-filter:blur(4px); font-size:12px; }
+.gradbar { width:220px; height:12px; border-radius:8px; margin-top:6px;
+           background:linear-gradient(90deg,#00a300 0%, #ffd800 50%, #d60000 100%); box-shadow:inset 0 0 2px rgba(0,0,0,.6); }
+.ticks { display:flex; justify-content:space-between; margin-top:4px; opacity:.9; }
+.ticks span { font-size:11px; }
+.badge { display:inline-block; padding:2px 6px; border-radius:8px; background:#222; margin-left:6px; }
+
+.controls { margin-top:8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.controls button { padding:6px 10px; border-radius:10px; background:#2c6; color:#021; font-weight:600; border:none; cursor:pointer; }
+.controls button[disabled] { opacity:.5; cursor:not-allowed; }
+.controls .speed { margin-left:8px; }
+.controls input[type="range"] { vertical-align:middle; }
+
+.leaflet-control-layers { background:rgba(0,0,0,.55); color:#eee; border-radius:12px; }
+.leaflet-control-zoom a { background:#222; color:#eee; border:none; }
