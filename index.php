@@ -74,6 +74,80 @@ if ($fileUrl && !preg_match('#^uploads/[^/]+\.csv$#i', $fileUrl)) { $err = 'Inva
   .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   button, select, input[type="range"]{ background:#1c1c1c; color:#eaeaea; border:1px solid #2c2c2c; border-radius: 10px; padding: 6px 10px; }
   button:hover { background:#232323; cursor:pointer; }
+  .playbackPanel { display:flex; gap:16px; align-items:stretch; flex-wrap:wrap; margin-top: 12px; }
+  .speedometer {
+    width: 240px;
+    min-height: 170px;
+    padding: 14px 14px 10px;
+    background:#101010;
+    border:1px solid #222;
+    border-radius: 14px;
+    box-sizing: border-box;
+  }
+  .speedometerLabel { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .72; }
+  .speedometerDial {
+    position: relative;
+    width: 170px;
+    height: 90px;
+    margin: 14px auto 8px;
+    overflow: hidden;
+  }
+  .speedometerArc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, #101010 0 54%, transparent 55%),
+      conic-gradient(from 180deg, #188f3c 0deg, #d1b825 90deg, #c73a2a 180deg);
+  }
+  .speedometerNeedle {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 4px;
+    height: 72px;
+    margin-left: -2px;
+    border-radius: 999px;
+    background: #f2f2f2;
+    transform-origin: 50% calc(100% - 10px);
+    transform: rotate(-90deg);
+    box-shadow: 0 0 10px rgba(255,255,255,.15);
+  }
+  .speedometerHub {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    border-radius: 50%;
+    background:#f2f2f2;
+    border: 3px solid #101010;
+    box-sizing: border-box;
+  }
+  .speedometerScale {
+    display:flex;
+    justify-content: space-between;
+    font-size: 12px;
+    opacity: .75;
+    margin-top: -2px;
+  }
+  .speedometerValue {
+    text-align: center;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .speedometerMeta {
+    text-align: center;
+    font-size: 12px;
+    opacity: .8;
+    margin-top: 6px;
+  }
   .legend { margin-top: 10px; font-size: 13px; }
   .gradbar { width:240px; height: 12px; border-radius: 8px; margin-top: 6px;
              background: linear-gradient(90deg, #00a300 0%, #ffd800 50%, #d60000 100%); box-shadow: inset 0 0 2px rgba(0,0,0,.6); }
@@ -112,23 +186,40 @@ if ($fileUrl && !preg_match('#^uploads/[^/]+\.csv$#i', $fileUrl)) { $err = 'Inva
 
     <div id="map"></div>
 
-    <div class="hud">
-      <div class="controls">
-        <button id="btnPlay">▶ Play</button>
-        <button id="btnPause" disabled>⏸ Pause</button>
-        <button id="btnSkip">⏩ Draw All</button>
-        <label>Speed
-          <select id="speedSel">
-            <option value="0.5">0.5×</option>
-            <option value="1" selected>1×</option>
-            <option value="2">2×</option>
-            <option value="5">5×</option>
-          </select>
-        </label>
-        <label style="min-width:260px;">Position
-          <input type="range" id="pos" min="0" max="0" value="0" style="width:260px;">
-        </label>
-        <label><input type="checkbox" id="follow" checked> Auto-follow</label>
+    <div class="playbackPanel">
+      <div class="hud" style="flex:1 1 520px; margin:0;">
+        <div class="controls">
+          <button id="btnPlay">▶ Play</button>
+          <button id="btnPause" disabled>⏸ Pause</button>
+          <button id="btnSkip">⏩ Draw All</button>
+          <label>Speed
+            <select id="speedSel">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="5">5×</option>
+            </select>
+          </label>
+          <label style="min-width:260px;">Position
+            <input type="range" id="pos" min="0" max="0" value="0" style="width:260px;">
+          </label>
+          <label><input type="checkbox" id="follow" checked> Auto-follow</label>
+        </div>
+      </div>
+      <div class="speedometer">
+        <div class="speedometerLabel">Vehicle Speed</div>
+        <div class="speedometerDial" aria-hidden="true">
+          <div class="speedometerArc"></div>
+          <div class="speedometerNeedle" id="speedNeedle"></div>
+          <div class="speedometerHub"></div>
+        </div>
+        <div class="speedometerScale">
+          <span>0</span>
+          <span id="speedMid">--</span>
+          <span id="speedMax">--</span>
+        </div>
+        <div class="speedometerValue"><span id="speedValue">--</span> mph</div>
+        <div class="speedometerMeta" id="speedMeta">Target -- mph</div>
       </div>
     </div>
 
@@ -226,6 +317,11 @@ if ($fileUrl && !preg_match('#^uploads/[^/]+\.csv$#i', $fileUrl)) { $err = 'Inva
   const btnSkip = document.getElementById('btnSkip');
   const speedSel= document.getElementById('speedSel');
   const pos     = document.getElementById('pos');
+  const speedNeedle = document.getElementById('speedNeedle');
+  const speedValueEl = document.getElementById('speedValue');
+  const speedMetaEl = document.getElementById('speedMeta');
+  const speedMidEl = document.getElementById('speedMid');
+  const speedMaxEl = document.getElementById('speedMax');
 
   // --- Load CSV ---
   Papa.parse(FILE_URL, {
@@ -268,6 +364,27 @@ if ($fileUrl && !preg_match('#^uploads/[^/]+\.csv$#i', $fileUrl)) { $err = 'Inva
         if (Number.isFinite(sma) && Math.abs(sma) >= limitFinal) nExc++;
         return { ts, angle, sma, lat, lon, spd };
       });
+      const maxObservedSpeed = pts.reduce((acc, p) => Number.isFinite(p.spd) ? Math.max(acc, p.spd) : acc, 0);
+      const gaugeMax = Math.max(20, Math.ceil(Math.max(targetSpeed * 1.4, maxObservedSpeed, 10) / 5) * 5);
+      speedMidEl.textContent = `${Math.round(gaugeMax / 2)}`;
+      speedMaxEl.textContent = `${gaugeMax}`;
+
+      function updateSpeedometer(spd){
+        const hasSpeed = Number.isFinite(spd);
+        const displaySpeed = hasSpeed ? Math.max(0, spd) : 0;
+        const ratio = clamp01(displaySpeed / gaugeMax);
+        const deg = -90 + (ratio * 180);
+        speedNeedle.style.transform = `rotate(${deg}deg)`;
+        speedValueEl.textContent = hasSpeed ? displaySpeed.toFixed(1) : '--';
+        if (!hasSpeed) {
+          speedMetaEl.textContent = `Target ${targetSpeed.toFixed(0)} mph`;
+          return;
+        }
+        const delta = displaySpeed - targetSpeed;
+        if (Math.abs(delta) <= TOL_MPH) speedMetaEl.textContent = `On target (${targetSpeed.toFixed(0)} mph)`;
+        else if (delta > 0) speedMetaEl.textContent = `${delta.toFixed(1)} mph above target`;
+        else speedMetaEl.textContent = `${Math.abs(delta).toFixed(1)} mph below target`;
+      }
 
       let durationS = 0;
       if (pts.length >= 2) durationS = (pts[pts.length-1].ts - pts[0].ts) / 1000;
@@ -311,6 +428,7 @@ if ($fileUrl && !preg_match('#^uploads/[^/]+\.csv$#i', $fileUrl)) { $err = 'Inva
         const tsLabel = p.ts.toISOString().slice(11,23);
         if (pushToChart) pushChart(tsLabel, Number.isFinite(p.angle)?p.angle:null, Number.isFinite(p.sma)?p.sma:null, limitFinal);
         lastEl.textContent = `Last: ${Number.isFinite(p.sma)?p.sma.toFixed(2):'--'}°`;
+        updateSpeedometer(p.spd);
       }
 
       function step() {
